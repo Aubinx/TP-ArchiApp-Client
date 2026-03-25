@@ -38,5 +38,11 @@ function update(tableau) {
 }
 
 document.getElementById("send-btn").addEventListener("click", function() {
+  var textarea = document.getElementById("new-message");
+  var texte = textarea.value.trim();
+  if (texte !== "") {
+    msgs.push({ "msg": texte });
+    textarea.value = "";
+  }
   update(msgs);
 });
