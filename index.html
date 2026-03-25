@@ -9,22 +9,22 @@
   <body>
     <header>
       <h1>Tableau de messages</h1>
+      <button id="theme-btn" aria-label="Changer le thème">🌙 Mode sombre</button>
     </header>
 
     <main>
       <section aria-label="Liste des messages">
-        <h2>Messages</h2>
-        <ul id="message-list">
-          <li>Bonjour à tous !</li>
-          <li>Bienvenue sur cette messagerie.</li>
-          <li>N'hésitez pas à poster un message.</li>
-          <li>Blah blah blah...</li>
-          <li>I love cats.</li>
-        </ul>
+        <div class="section-header">
+          <h2>Messages</h2>
+          <button id="refresh-btn">Mise à jour</button>
+        </div>
+        <ul id="message-list"></ul>
       </section>
 
       <section aria-label="Poster un message">
         <h2>Nouveau message</h2>
+        <label for="pseudo-input">Votre pseudo :</label>
+        <input type="text" id="pseudo-input" placeholder="Entrez votre pseudo..." />
         <label for="new-message">Votre message :</label>
         <textarea id="new-message" rows="4" placeholder="Écrivez votre message ici..."></textarea>
         <button id="send-btn">Envoyer</button>
