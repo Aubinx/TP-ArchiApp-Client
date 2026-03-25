@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Messagerie</title>
+    <link href="style.css" rel="stylesheet" type="text/css" />
+  </head>
+  <body>
+    <header>
+      <h1>Tableau de messages</h1>
+    </header>
+
+    <main>
+      <section aria-label="Liste des messages">
+        <h2>Messages</h2>
+        <ul id="message-list">
+          <li>Bonjour à tous !</li>
+          <li>Bienvenue sur cette messagerie.</li>
+          <li>N'hésitez pas à poster un message.</li>
+          <li>Blah blah blah...</li>
+          <li>I love cats.</li>
+        </ul>
+      </section>
+
+      <section aria-label="Poster un message">
+        <h2>Nouveau message</h2>
+        <label for="new-message">Votre message :</label>
+        <textarea id="new-message" rows="4" placeholder="Écrivez votre message ici..."></textarea>
+        <button id="send-btn">Envoyer</button>
+      </section>
+    </main>
+
+    <script src="script.js"></script>
+  </body>
+</html>
