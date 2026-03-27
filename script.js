@@ -91,21 +91,23 @@ function fetchMessages() {
 }
 
 // 3.3 - Poste un nouveau message sur le serveur
+// Route : GET /msg/post/[message]  (le message est encodé dans l'URL)
 function postMessage(pseudo, texte) {
   serverUrl = document.getElementById("server-url").value.trim();
 
-  fetch(serverUrl + "/msg/post", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ pseudo: pseudo, msg: texte, date: new Date().toISOString() })
-  })
+  // On préfixe le texte avec le pseudo pour l'inclure dans le message
+  var contenu = "[" + pseudo + "] " + texte;
+  var url = serverUrl + "/msg/post/" + encodeURIComponent(contenu);
+
+  fetch(url)
     .then(function(response) {
       if (!response.ok) {
         throw new Error("Réponse serveur : " + response.status);
       }
       return response.json();
     })
-    .then(function() {
+    .then(function(data) {
+      console.log("Message posté, index :", data.index);
       fetchMessages();
     })
     .catch(function(err) {
