@@ -1,25 +1,3 @@
-// --- 3.1 Fonctions de base ---
-
-function fact(n) {
-  if (n <= 1) return 1;
-  return n * fact(n - 1);
-}
-
-console.log("Factorielle de 6 : " + fact(6));
-
-function applique(f, tab) {
-  var result = [];
-  for (var i = 0; i < tab.length; i++) {
-    result.push(f(tab[i]));
-  }
-  return result;
-}
-
-console.log("Factorielles de [1..6] : ", applique(fact, [1, 2, 3, 4, 5, 6]));
-console.log("Incréments de [1..6] : ", applique(function(n) { return (n + 1); }, [1, 2, 3, 4, 5, 6]));
-
-// --- 3.2 / 3.3 / 3.4 - Connexion au serveur ---
-
 var serverUrl = document.getElementById("server-url").value.trim();
 
 function setStatus(msg, isError) {
@@ -28,8 +6,7 @@ function setStatus(msg, isError) {
   el.className = "status " + (isError ? "error" : "ok");
 }
 
-// Affiche la liste des messages dans la page.
-// Accepte un tableau de strings ou d'objets {msg, pseudo, date}.
+// Affiche la liste des messages
 function update(tableau) {
   var liste = document.getElementById("message-list");
   liste.innerHTML = "";
@@ -45,39 +22,45 @@ function update(tableau) {
   for (var i = 0; i < tableau.length; i++) {
     var m = tableau[i];
 
-    // 🔴 Filtre : ignorer les objets invalides
+    // 🔴 Filtre objets invalides
     if (
-      m === null ||
-      m === undefined ||
-      (typeof m === "object" && !m.msg) ||
-      (typeof m === "string" && m.includes("[object Object]"))
+      !m ||
+      typeof m !== "object" ||
+      !m.content
     ) {
       continue;
     }
 
     var li = document.createElement("li");
 
+    // 🔹 Contenu du message
     var texte = document.createElement("p");
     texte.className = "msg-text";
-    texte.textContent = (typeof m === "string") ? m : m.msg;
-
+    texte.textContent = m.content;
     li.appendChild(texte);
 
-    if (typeof m === "object" && (m.pseudo || m.date)) {
-      var meta = document.createElement("p");
-      meta.className = "msg-meta";
-      var pseudo = m.pseudo || "Anonyme";
-      var dateStr = m.date ? " — " + new Date(m.date).toLocaleDateString("fr-FR") + " à " +
-        new Date(m.date).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" }) : "";
-      meta.textContent = pseudo + dateStr;
-      li.appendChild(meta);
+    // 🔹 Métadonnées (pseudo + date)
+    var meta = document.createElement("p");
+    meta.className = "msg-meta";
+
+    var pseudo = m.pseudo || "Anonyme";
+
+    var dateStr = "";
+    if (m.datetime) {
+      var d = new Date(m.datetime);
+      dateStr = " — " +
+        d.toLocaleDateString("fr-FR") + " à " +
+        d.toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" });
     }
+
+    meta.textContent = pseudo + dateStr;
+    li.appendChild(meta);
 
     liste.appendChild(li);
   }
 }
 
-// 3.2 - Récupère tous les messages depuis le serveur
+// 3.2 - Récupère tous les messages
 function fetchMessages() {
   serverUrl = document.getElementById("server-url").value.trim();
   setStatus("Connexion en cours...", false);
@@ -101,14 +84,13 @@ function fetchMessages() {
     });
 }
 
-// 3.3 - Poste un nouveau message sur le serveur
-// Route : GET /msg/post/[message]  (le message est encodé dans l'URL)
+// 3.3 - Poste un message (nouvelle API)
 function postMessage(pseudo, texte) {
   serverUrl = document.getElementById("server-url").value.trim();
 
-  // On préfixe le texte avec le pseudo pour l'inclure dans le message
-  var contenu = "[" + pseudo + "] " + texte;
-  var url = serverUrl + "/msg/post/" + encodeURIComponent(contenu);
+  var url = serverUrl + "/msg/post/" +
+    encodeURIComponent(pseudo) + "/" +
+    encodeURIComponent(texte);
 
   fetch(url)
     .then(function(response) {
@@ -130,22 +112,25 @@ function postMessage(pseudo, texte) {
 // Chargement initial
 fetchMessages();
 
-// Bouton "Connecter" / "Mise à jour"
+// Boutons
 document.getElementById("connect-btn").addEventListener("click", fetchMessages);
 document.getElementById("refresh-btn").addEventListener("click", fetchMessages);
 
-// Bouton "Envoyer"
+// Envoi message
 document.getElementById("send-btn").addEventListener("click", function() {
   var pseudo = document.getElementById("pseudo-input").value.trim() || "Anonyme";
   var texte = document.getElementById("new-message").value.trim();
+
   if (texte !== "") {
     document.getElementById("new-message").value = "";
     postMessage(pseudo, texte);
   }
 });
 
-// Thème clair / sombre
+// Thème
 document.getElementById("theme-btn").addEventListener("click", function() {
   document.body.classList.toggle("dark");
-  this.textContent = document.body.classList.contains("dark") ? "☀️ Mode clair" : "🌙 Mode sombre";
+  this.textContent = document.body.classList.contains("dark")
+    ? "☀️ Mode clair"
+    : "🌙 Mode sombre";
 });
