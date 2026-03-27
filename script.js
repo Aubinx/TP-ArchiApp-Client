@@ -44,6 +44,17 @@ function update(tableau) {
 
   for (var i = 0; i < tableau.length; i++) {
     var m = tableau[i];
+
+    // 🔴 Filtre : ignorer les objets invalides
+    if (
+      m === null ||
+      m === undefined ||
+      (typeof m === "object" && !m.msg) ||
+      (typeof m === "string" && m.includes("[object Object]"))
+    ) {
+      continue;
+    }
+
     var li = document.createElement("li");
 
     var texte = document.createElement("p");
