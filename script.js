@@ -18,72 +18,121 @@ function applique(f, tab) {
 console.log("Factorielles de [1..6] : ", applique(fact, [1, 2, 3, 4, 5, 6]));
 console.log("Incréments de [1..6] : ", applique(function(n) { return (n + 1); }, [1, 2, 3, 4, 5, 6]));
 
-// --- 3.2 Dynamique de la page ---
+// --- 3.2 / 3.3 / 3.4 - Connexion au serveur ---
 
-var msgs = [
-  { "pseudo": "Alice",   "msg": "Hello World",               "date": "2026-03-25T08:00:00" },
-  { "pseudo": "Bob",     "msg": "Blah Blah",                 "date": "2026-03-25T09:15:00" },
-  { "pseudo": "Charlie", "msg": "I love cats",               "date": "2026-03-25T10:30:00" }
-];
+var serverUrl = document.getElementById("server-url").value.trim();
 
-function formatDate(dateStr) {
-  var d = new Date(dateStr);
-  return d.toLocaleDateString("fr-FR") + " à " + d.toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" });
+function setStatus(msg, isError) {
+  var el = document.getElementById("server-status");
+  el.textContent = msg;
+  el.className = "status " + (isError ? "error" : "ok");
 }
 
+// Affiche la liste des messages dans la page.
+// Accepte un tableau de strings ou d'objets {msg, pseudo, date}.
 function update(tableau) {
   var liste = document.getElementById("message-list");
   liste.innerHTML = "";
+
+  if (!tableau || tableau.length === 0) {
+    var vide = document.createElement("li");
+    vide.className = "placeholder";
+    vide.textContent = "Aucun message.";
+    liste.appendChild(vide);
+    return;
+  }
+
   for (var i = 0; i < tableau.length; i++) {
     var m = tableau[i];
-
     var li = document.createElement("li");
 
     var texte = document.createElement("p");
     texte.className = "msg-text";
-    texte.textContent = m.msg;
-
-    var meta = document.createElement("p");
-    meta.className = "msg-meta";
-    meta.textContent = (m.pseudo || "Anonyme") + " — " + formatDate(m.date);
+    texte.textContent = (typeof m === "string") ? m : m.msg;
 
     li.appendChild(texte);
-    li.appendChild(meta);
+
+    if (typeof m === "object" && (m.pseudo || m.date)) {
+      var meta = document.createElement("p");
+      meta.className = "msg-meta";
+      var pseudo = m.pseudo || "Anonyme";
+      var dateStr = m.date ? " — " + new Date(m.date).toLocaleDateString("fr-FR") + " à " +
+        new Date(m.date).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" }) : "";
+      meta.textContent = pseudo + dateStr;
+      li.appendChild(meta);
+    }
+
     liste.appendChild(li);
   }
 }
 
-// Affichage initial
-update(msgs);
+// 3.2 - Récupère tous les messages depuis le serveur
+function fetchMessages() {
+  serverUrl = document.getElementById("server-url").value.trim();
+  setStatus("Connexion en cours...", false);
 
-// Bouton Envoyer
-document.getElementById("send-btn").addEventListener("click", function() {
-  var pseudoInput = document.getElementById("pseudo-input");
-  var textarea = document.getElementById("new-message");
-  var pseudo = pseudoInput.value.trim() || "Anonyme";
-  var texte = textarea.value.trim();
-  if (texte !== "") {
-    msgs.push({
-      "pseudo": pseudo,
-      "msg": texte,
-      "date": new Date().toISOString()
+  fetch(serverUrl + "/msg/getAll")
+    .then(function(response) {
+      if (!response.ok) {
+        throw new Error("Réponse serveur : " + response.status);
+      }
+      return response.json();
+    })
+    .then(function(data) {
+      update(data);
+      setStatus("Connecté à " + serverUrl, false);
+      console.log("Messages reçus :", data);
+    })
+    .catch(function(err) {
+      setStatus("Erreur : " + err.message, true);
+      console.error("Erreur fetch getAll :", err);
+      update([]);
     });
-    textarea.value = "";
+}
+
+// 3.3 - Poste un nouveau message sur le serveur
+function postMessage(pseudo, texte) {
+  serverUrl = document.getElementById("server-url").value.trim();
+
+  fetch(serverUrl + "/msg/post", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ pseudo: pseudo, msg: texte, date: new Date().toISOString() })
+  })
+    .then(function(response) {
+      if (!response.ok) {
+        throw new Error("Réponse serveur : " + response.status);
+      }
+      return response.json();
+    })
+    .then(function() {
+      fetchMessages();
+    })
+    .catch(function(err) {
+      console.error("Erreur post :", err);
+      setStatus("Envoi échoué : " + err.message, true);
+    });
+}
+
+// Chargement initial
+fetchMessages();
+
+// Bouton "Connecter" / "Mise à jour"
+document.getElementById("connect-btn").addEventListener("click", fetchMessages);
+document.getElementById("refresh-btn").addEventListener("click", fetchMessages);
+
+// Bouton "Envoyer"
+document.getElementById("send-btn").addEventListener("click", function() {
+  var pseudo = document.getElementById("pseudo-input").value.trim() || "Anonyme";
+  var texte = document.getElementById("new-message").value.trim();
+  if (texte !== "") {
+    document.getElementById("new-message").value = "";
+    postMessage(pseudo, texte);
   }
-  update(msgs);
 });
 
-// Bouton Mise à jour (permet de refléter les changements faits dans la console)
-document.getElementById("refresh-btn").addEventListener("click", function() {
-  update(msgs);
-});
-
-// Bouton Thème clair / sombre
+// Thème clair / sombre
 document.getElementById("theme-btn").addEventListener("click", function() {
   document.body.classList.toggle("dark");
-  if (document.body.classList.contains("dark")) {
-    this.textContent = "☀️ Mode clair";
-  } else {
-    this.textContent = "🌙 Mode sombre";
-  }
+  this.textContent = document.body.classList.contains("dark") ? "☀️ Mode clair" : "🌙 Mode sombre";
 });

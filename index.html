@@ -13,12 +13,24 @@
     </header>
 
     <main>
+      <section aria-label="Paramètres du serveur">
+        <h2>Serveur</h2>
+        <label for="server-url">Adresse du serveur :</label>
+        <div class="url-row">
+          <input type="text" id="server-url" value="https://message-board--aubinolliviercs.replit.app" />
+          <button id="connect-btn">Connecter</button>
+        </div>
+        <p id="server-status" class="status"></p>
+      </section>
+
       <section aria-label="Liste des messages">
         <div class="section-header">
           <h2>Messages</h2>
           <button id="refresh-btn">Mise à jour</button>
         </div>
-        <ul id="message-list"></ul>
+        <ul id="message-list">
+          <li class="placeholder">Chargement...</li>
+        </ul>
       </section>
 
       <section aria-label="Poster un message">

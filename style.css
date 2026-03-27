@@ -88,6 +88,37 @@ h2 {
   padding-bottom: 8px;
 }
 
+/* ---- SERVER URL ROW ---- */
+
+.url-row {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+
+.url-row input {
+  flex: 1;
+  margin-bottom: 0;
+}
+
+.status {
+  margin-top: 10px;
+  font-size: 0.85rem;
+  padding: 6px 10px;
+  border-radius: 4px;
+  min-height: 1.5em;
+}
+
+.status.ok {
+  color: #1a7a44;
+  background-color: #e6f6ee;
+}
+
+.status.error {
+  color: #b91c1c;
+  background-color: #fee2e2;
+}
+
 /* ---- MESSAGE LIST ---- */
 
 #message-list {
@@ -103,6 +134,12 @@ h2 {
   padding: 10px 14px;
   border-radius: 4px;
   transition: background-color 0.3s;
+}
+
+#message-list li.placeholder {
+  border-left-color: #aaa;
+  color: #888;
+  font-style: italic;
 }
 
 #message-list li .msg-text {
@@ -137,7 +174,6 @@ input[type="text"] {
   font-size: 0.95rem;
   font-family: inherit;
   background-color: #f9fbfd;
-  margin-bottom: 4px;
   transition: border-color 0.2s, background-color 0.3s;
 }
 
@@ -207,6 +243,10 @@ body.dark #message-list li {
   border-left-color: #6ba3f5;
 }
 
+body.dark #message-list li.placeholder {
+  border-left-color: #555;
+}
+
 body.dark #message-list li .msg-meta {
   color: #6b7a95;
 }
@@ -226,4 +266,14 @@ body.dark textarea:focus {
 
 body.dark label {
   color: #c0cce0;
+}
+
+body.dark .status.ok {
+  background-color: #1a3d2a;
+  color: #6ddb9a;
+}
+
+body.dark .status.error {
+  background-color: #3d1a1a;
+  color: #f87171;
 }
